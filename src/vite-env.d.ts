@@ -1,0 +1,14 @@
+/// <reference types="vite/client" />
+
+interface ImportMetaEnv {
+  readonly VITE_SUPABASE_URL?: string;
+  /** Modern Supabase publishable key (sb_publishable_...) — recommended */
+  readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string;
+  /** Legacy Supabase anon key (JWT) — supported for compatibility */
+  readonly VITE_SUPABASE_ANON_KEY?: string;
+  readonly VITE_ENABLE_GOOGLE_AUTH?: string;
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv;
+}

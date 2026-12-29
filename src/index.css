@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Outfit', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #070709;
+  --color-charcoal: #0f0f13;
+  --color-surface: #141419;
+  --color-surface-elevated: #1c1c23;
+  --color-crimson: #dc2626;
+  --color-crimson-bright: #ef4444;
+  --color-crimson-dark: #991b1b;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #070709;
+    color: #f4f4f5;
+    font-family: var(--font-sans);
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #070709;
+    color: #f4f4f5;
+    overflow-x: hidden;
+  }
+
+  /* Sleek dark scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #070709;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #27272f;
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3f3f4a;
+  }
+
+  /* Range input styling for EMI calculator and price filters */
+  input[type='range'].av-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    border-radius: 9999px;
+    background: #27272f;
+    outline: none;
+  }
+
+  input[type='range'].av-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: #ef4444;
+    border: 2px solid #070709;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  input[type='range'].av-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 5px rgba(239, 68, 68, 0.35);
+  }
+
+  input[type='range'].av-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: #ef4444;
+    border: 2px solid #070709;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
+    cursor: pointer;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.glass-panel {
+  background: rgba(16, 16, 21, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-nav {
+  background: rgba(7, 7, 9, 0.82);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.studio-card {
+  background: linear-gradient(180deg, rgba(24, 24, 31, 0.72) 0%, rgba(14, 14, 18, 0.92) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.studio-card:hover {
+  border-color: rgba(239, 68, 68, 0.38);
+}
+
+.red-glow-line {
+  background: linear-gradient(90deg, transparent 0%, rgba(220, 38, 38, 0.85) 50%, transparent 100%);
+}
