@@ -2,19 +2,19 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, Award, Building2, Globe2, ShieldCheck } from 'lucide-react';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { useVehicles } from '@/hooks/useVehicles';
 import { Button } from '@/components/ui/Button';
-import { VEHICLE_BRANDS } from '@/data/demoVehicles';
-
-const STATS = [
-  { value: '1,400+', label: 'Vehicles Delivered' },
-  { value: '8', label: 'Marquee Brands' },
-  { value: '3', label: 'Architectural Galleries' },
-  { value: '4.9 / 5', label: 'Client Satisfaction' },
-];
 
 export function AboutPage() {
   useDocumentTitle('About Us — AutoVogue');
-  const brands = VEHICLE_BRANDS.filter((b) => b !== 'All');
+  const { vehicles } = useVehicles();
+  const brands = Array.from(new Set(vehicles.map((v) => v.brand))).sort();
+  const STATS = [
+    { value: '1,400+', label: 'Vehicles Delivered' },
+    { value: String(brands.length), label: 'Marquee Brands' },
+    { value: '3', label: 'Architectural Galleries' },
+    { value: '4.9 / 5', label: 'Client Satisfaction' },
+  ];
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8 lg:py-16 space-y-20">

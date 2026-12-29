@@ -66,12 +66,13 @@ language plpgsql
 security definer set search_path = public
 as $$
 begin
-  insert into public.profiles (id, full_name, email, phone)
+  insert into public.profiles (id, full_name, email, phone, avatar_url)
   values (
     new.id,
     coalesce(new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name', ''),
     coalesce(new.email, ''),
-    coalesce(new.raw_user_meta_data ->> 'phone', '')
+    coalesce(new.raw_user_meta_data ->> 'phone', ''),
+    coalesce(new.raw_user_meta_data ->> 'avatar_url', new.raw_user_meta_data ->> 'picture', '')
   )
   on conflict (id) do nothing;
   return new;
@@ -185,6 +186,8 @@ create policy "Users manage own favorites"
   using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
 
+create index if not exists idx_favorites_vehicle_id on public.favorites (vehicle_id);
+
 -- ----------------------------------------------------------------------------
 -- 5. TEST DRIVE BOOKINGS
 -- ----------------------------------------------------------------------------
@@ -226,6 +229,9 @@ create policy "Users can cancel own test drives"
   using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
 
+create index if not exists idx_test_drive_bookings_user_id on public.test_drive_bookings (user_id);
+create index if not exists idx_test_drive_bookings_vehicle_id on public.test_drive_bookings (vehicle_id);
+
 -- ----------------------------------------------------------------------------
 -- 6. ENQUIRIES (Vehicle, Offer, Finance & General Showroom Enquiries)
 -- ----------------------------------------------------------------------------
@@ -259,6 +265,9 @@ create policy "Authenticated users can create enquiries"
   to authenticated
   with check ((select auth.uid()) = user_id);
 
+create index if not exists idx_enquiries_user_id on public.enquiries (user_id);
+create index if not exists idx_enquiries_vehicle_id on public.enquiries (vehicle_id);
+
 -- ----------------------------------------------------------------------------
 -- 7. NEWSLETTER SUBSCRIBERS
 -- ----------------------------------------------------------------------------
@@ -274,7 +283,7 @@ drop policy if exists "Anyone can subscribe to newsletter" on public.newsletter_
 create policy "Anyone can subscribe to newsletter"
   on public.newsletter_subscribers for insert
   to authenticated, anon
-  with check (true);
+  with check (char_length(trim(email)) > 5 and position('@' in email) > 1);
 
 -- ----------------------------------------------------------------------------
 -- 8. SEED DATA: DEMO OFFERS
@@ -329,7 +338,7 @@ values
     'Complimentary',
     '2027-03-15',
     '["Tata", "Mahindra", "Hyundai"]'::jsonb,
-    '/images/tata-harrier-dark.jpg',
+    '/images/tata-front.jpg',
     'Performed prior to showroom handover at Mumbai, Delhi NCR, or Bengaluru galleries. Demo offer.',
     true
   )

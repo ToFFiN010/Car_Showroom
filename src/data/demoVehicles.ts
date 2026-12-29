@@ -1,11 +1,10 @@
 import type { Vehicle } from '@/types';
+import { EXPANDED_VEHICLES } from './expandedVehicles.ts';
 
 /**
- * Realistic Indian ex-showroom demo inventory for AutoVogue.
- * Marked with isDemo: true until live showroom records are populated
- * in Supabase PostgreSQL (`public.vehicles`).
+ * Core flagship Indian ex-showroom demo inventory for AutoVogue (12 vehicles).
  */
-export const DEMO_VEHICLES: Vehicle[] = [
+const CORE_DEMO_VEHICLES: Vehicle[] = [
   {
     id: 'av-porsche-911-gts',
     slug: 'porsche-911-carrera-gts',
@@ -909,17 +908,16 @@ export const DEMO_VEHICLES: Vehicle[] = [
   },
 ];
 
-export const VEHICLE_BRANDS = [
+/**
+ * Complete AutoVogue demo inventory (12 core + 100 expanded = 112 vehicles across 20 brands).
+ * Marked with isDemo: true until live showroom records replace them in Supabase (`public.vehicles`).
+ */
+export const DEMO_VEHICLES: Vehicle[] = [...CORE_DEMO_VEHICLES, ...EXPANDED_VEHICLES];
+
+export const VEHICLE_BRANDS: string[] = [
   'All',
-  'BMW',
-  'Mercedes-Benz',
-  'Audi',
-  'Porsche',
-  'Toyota',
-  'Hyundai',
-  'Tata',
-  'Mahindra',
-] as const;
+  ...Array.from(new Set(DEMO_VEHICLES.map((v) => v.brand))).sort((a, b) => a.localeCompare(b)),
+];
 
 export const FUEL_TYPES = ['All', 'Petrol', 'Diesel', 'Electric', 'Hybrid'] as const;
 

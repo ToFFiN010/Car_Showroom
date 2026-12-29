@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import {
   FUEL_TYPES,
@@ -6,6 +7,20 @@ import {
   VEHICLE_BRANDS,
 } from '@/data/demoVehicles';
 import type { VehicleFiltersState } from '@/types';
+
+const FEATURED_BRAND_CHIPS = [
+  'All',
+  'Porsche',
+  'Ferrari',
+  'Lamborghini',
+  'BMW',
+  'Mercedes-Benz',
+  'Audi',
+  'Land Rover',
+  'Toyota',
+  'Tata',
+  'Mahindra',
+];
 
 interface VehicleFiltersProps {
   filters: VehicleFiltersState;
@@ -23,6 +38,12 @@ export function VehicleFilters({
   availableYears,
   resultCount,
 }: VehicleFiltersProps) {
+  const [showAllBrands, setShowAllBrands] = useState(false);
+  const chipBrands = showAllBrands
+    ? VEHICLE_BRANDS
+    : VEHICLE_BRANDS.filter((b) => FEATURED_BRAND_CHIPS.includes(b) || b === filters.brand);
+  const hiddenBrandCount = VEHICLE_BRANDS.length - chipBrands.length;
+
   const hasActiveFilters =
     filters.search.trim() !== '' ||
     filters.brand !== 'All' ||
@@ -169,8 +190,8 @@ export function VehicleFilters({
       </div>
 
       {/* Quick brand chips */}
-      <div className="mt-4 flex flex-wrap gap-1.5 border-t border-white/[0.06] pt-3.5">
-        {VEHICLE_BRANDS.map((brand) => {
+      <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-white/[0.06] pt-3.5">
+        {chipBrands.map((brand) => {
           const active = filters.brand === brand;
           return (
             <button
@@ -187,6 +208,15 @@ export function VehicleFilters({
             </button>
           );
         })}
+        {VEHICLE_BRANDS.length > FEATURED_BRAND_CHIPS.length ? (
+          <button
+            type="button"
+            onClick={() => setShowAllBrands((prev) => !prev)}
+            className="rounded-full border border-dashed border-white/20 px-3 py-1 text-[11px] font-medium text-red-400 transition hover:border-red-500/50 hover:text-red-300 cursor-pointer"
+          >
+            {showAllBrands ? 'Show fewer' : `+${hiddenBrandCount} more brands`}
+          </button>
+        ) : null}
       </div>
     </div>
   );

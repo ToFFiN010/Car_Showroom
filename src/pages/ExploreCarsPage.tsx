@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { CarFront } from 'lucide-react';
 import { useVehicles } from '@/hooks/useVehicles';
@@ -10,11 +10,14 @@ import { Button } from '@/components/ui/Button';
 import { PRICE_RANGES } from '@/data/demoVehicles';
 import type { VehicleFiltersState } from '@/types';
 
+const PAGE_SIZE = 24;
+
 export function ExploreCarsPage() {
   useDocumentTitle('Explore Cars — AutoVogue');
   const [searchParams] = useSearchParams();
   const { vehicles, isDemoSource } = useVehicles();
   const { isFavorite, toggleFavorite } = useFavorites();
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const [filters, setFilters] = useState<VehicleFiltersState>({
     search: searchParams.get('q') ?? '',
@@ -25,6 +28,10 @@ export function ExploreCarsPage() {
     priceRange: 'all',
     sortBy: 'featured',
   });
+
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [filters]);
 
   const availableYears = useMemo(
     () => Array.from(new Set(vehicles.map((v) => v.year))).sort((a, b) => b - a),
@@ -68,8 +75,9 @@ export function ExploreCarsPage() {
             Explore Cars
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-zinc-400">
-            Browse performance coupes, electric grand tourers, and luxury SUVs across 8 global and
-            Indian marquee brands. Click the scale icon on any card to compare up to 3 vehicles.
+            Browse performance coupes, electric grand tourers, and luxury SUVs across{' '}
+            {new Set(vehicles.map((v) => v.brand)).size} global and Indian marquee brands. Click the
+            scale icon on any card to compare up to 3 vehicles.
           </p>
         </div>
         {isDemoSource ? (
@@ -113,17 +121,48 @@ export function ExploreCarsPage() {
           </Button>
         </div>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filtered.map((vehicle, idx) => (
-            <VehicleCard
-              key={vehicle.id}
-              vehicle={vehicle}
-              index={idx}
-              isFavorite={isFavorite(vehicle.id)}
-              onToggleFavorite={toggleFavorite}
-            />
-          ))}
-        </div>
+        <>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {filtered.slice(0, visibleCount).map((vehicle, idx) => (
+              <VehicleCard
+                key={vehicle.id}
+                vehicle={vehicle}
+                index={idx % PAGE_SIZE}
+                isFavorite={isFavorite(vehicle.id)}
+                onToggleFavorite={toggleFavorite}
+              />
+            ))}
+          </div>
+
+          {filtered.length > visibleCount ? (
+            <div className="mt-12 flex flex-col items-center gap-3">
+              <p className="text-xs text-zinc-400">
+                Showing <span className="font-mono text-white">{Math.min(visibleCount, filtered.length)}</span> of{' '}
+                <span className="font-mono text-white">{filtered.length}</span> vehicles
+              </p>
+              <div className="flex flex-wrap justify-center gap-3">
+                <Button
+                  size="lg"
+                  variant="outline"
+                  onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                >
+                  Load More Vehicles
+                </Button>
+                <Button
+                  size="lg"
+                  variant="ghost"
+                  onClick={() => setVisibleCount(filtered.length)}
+                >
+                  Show All ({filtered.length})
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <p className="mt-10 text-center text-xs text-zinc-500">
+              Showing all {filtered.length} {filtered.length === 1 ? 'vehicle' : 'vehicles'}.
+            </p>
+          )}
+        </>
       )}
     </div>
   );

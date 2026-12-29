@@ -2,11 +2,14 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, CalendarCheck, ChevronDown, ShieldCheck, Sparkles, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { useVehicles } from '@/hooks/useVehicles';
 
 export function HeroSection() {
+  const { vehicles } = useVehicles();
+  const brandCount = new Set(vehicles.map((v) => v.brand)).size;
   const stats = [
-    { icon: Trophy, value: '12+', label: 'Curated Flagships' },
-    { icon: Sparkles, value: '8', label: 'Iconic Brands' },
+    { icon: Trophy, value: `${vehicles.length}+`, label: 'Curated Vehicles' },
+    { icon: Sparkles, value: String(brandCount), label: 'Iconic Brands' },
     { icon: ShieldCheck, value: '3 Cities', label: 'India Galleries' },
   ];
 
