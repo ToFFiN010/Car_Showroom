@@ -1,4 +1,6 @@
+import { isDjangoProvider } from '@/config/api';
 import { isSupabaseConfigured, supabase } from '@/config/supabase';
+import { djangoUpdateMe } from '@/services/djangoAuthService';
 import type { UserProfile } from '@/types';
 import type { User } from '@supabase/supabase-js';
 
@@ -44,6 +46,11 @@ export async function updateUserProfile(
   userId: string,
   updates: Pick<UserProfile, 'fullName' | 'phone' | 'city' | 'preferredBrand'>
 ): Promise<{ error: string | null }> {
+  if (isDjangoProvider) {
+    const res = await djangoUpdateMe(updates);
+    return { error: res.error };
+  }
+
   if (!isSupabaseConfigured || !supabase) {
     return { error: 'Supabase is not configured. Add credentials to .env.local first.' };
   }

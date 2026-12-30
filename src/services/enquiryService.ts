@@ -1,3 +1,4 @@
+import { djangoFetch, isDjangoProvider } from '@/config/api';
 import { isSupabaseConfigured, supabase } from '@/config/supabase';
 import type { EnquiryRecord } from '@/types';
 
@@ -5,6 +6,24 @@ export async function createEnquiry(
   enquiry: Omit<EnquiryRecord, 'id' | 'status' | 'createdAt'>,
   userId: string
 ): Promise<{ data: EnquiryRecord | null; error: string | null }> {
+  if (isDjangoProvider) {
+    const res = await djangoFetch<EnquiryRecord>('/enquiries/', {
+      method: 'POST',
+      body: JSON.stringify({
+        vehicleId: enquiry.vehicleId || null,
+        vehicleName: enquiry.vehicleName ?? '',
+        enquiryType: enquiry.enquiryType,
+        fullName: enquiry.fullName.trim(),
+        email: enquiry.email.trim(),
+        phone: enquiry.phone.trim(),
+        city: enquiry.city?.trim() ?? '',
+        message: enquiry.message.trim(),
+        offerCode: enquiry.offerCode?.trim() ?? '',
+      }),
+    });
+    return { data: res.data, error: res.error };
+  }
+
   if (!isSupabaseConfigured || !supabase) {
     return {
       data: null,
@@ -55,6 +74,11 @@ export async function createEnquiry(
 }
 
 export async function getUserEnquiries(userId: string): Promise<EnquiryRecord[]> {
+  if (isDjangoProvider) {
+    const res = await djangoFetch<EnquiryRecord[]>('/enquiries/');
+    return !res.error && Array.isArray(res.data) ? res.data : [];
+  }
+
   if (!isSupabaseConfigured || !supabase) return [];
 
   const { data, error } = await supabase
@@ -83,6 +107,18 @@ export async function getUserEnquiries(userId: string): Promise<EnquiryRecord[]>
 }
 
 export async function subscribeNewsletter(email: string): Promise<{ error: string | null }> {
+  if (isDjangoProvider) {
+    const res = await djangoFetch(
+      '/newsletter/',
+      {
+        method: 'POST',
+        body: JSON.stringify({ email: email.trim().toLowerCase() }),
+      },
+      { auth: false }
+    );
+    return { error: res.error };
+  }
+
   if (!isSupabaseConfigured || !supabase) {
     return { error: 'Configure Supabase in .env.local to save newsletter subscriptions.' };
   }

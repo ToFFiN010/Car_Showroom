@@ -1,3 +1,4 @@
+import { djangoFetch, isDjangoProvider } from '@/config/api';
 import { isSupabaseConfigured, supabase } from '@/config/supabase';
 import type { TestDriveBooking } from '@/types';
 
@@ -5,6 +6,25 @@ export async function createTestDriveBooking(
   booking: Omit<TestDriveBooking, 'id' | 'status' | 'createdAt'>,
   userId: string
 ): Promise<{ data: TestDriveBooking | null; error: string | null }> {
+  if (isDjangoProvider) {
+    const res = await djangoFetch<TestDriveBooking>('/test-drives/', {
+      method: 'POST',
+      body: JSON.stringify({
+        vehicleId: booking.vehicleId || null,
+        vehicleName: booking.vehicleName,
+        fullName: booking.fullName.trim(),
+        email: booking.email.trim(),
+        phone: booking.phone.trim(),
+        showroomLocation: booking.showroomLocation,
+        preferredDate: booking.preferredDate,
+        preferredTime: booking.preferredTime,
+        selectedColor: booking.selectedColor ?? '',
+        notes: booking.notes?.trim() ?? '',
+      }),
+    });
+    return { data: res.data, error: res.error };
+  }
+
   if (!isSupabaseConfigured || !supabase) {
     return {
       data: null,
@@ -57,6 +77,11 @@ export async function createTestDriveBooking(
 }
 
 export async function getUserTestDrives(userId: string): Promise<TestDriveBooking[]> {
+  if (isDjangoProvider) {
+    const res = await djangoFetch<TestDriveBooking[]>('/test-drives/');
+    return !res.error && Array.isArray(res.data) ? res.data : [];
+  }
+
   if (!isSupabaseConfigured || !supabase) return [];
 
   const { data, error } = await supabase
@@ -89,6 +114,13 @@ export async function cancelTestDrive(
   bookingId: string,
   userId: string
 ): Promise<{ error: string | null }> {
+  if (isDjangoProvider) {
+    const res = await djangoFetch(`/test-drives/${encodeURIComponent(bookingId)}/cancel/`, {
+      method: 'PATCH',
+    });
+    return { error: res.error };
+  }
+
   if (!isSupabaseConfigured || !supabase) {
     return { error: 'Supabase is not configured.' };
   }

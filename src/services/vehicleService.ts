@@ -1,3 +1,4 @@
+import { djangoFetch, isDjangoProvider } from '@/config/api';
 import { isSupabaseConfigured, supabase } from '@/config/supabase';
 import { DEMO_VEHICLES } from '@/data/demoVehicles';
 import { DEMO_OFFERS } from '@/data/showroomData';
@@ -43,6 +44,17 @@ function mapVehicleRow(row: Record<string, unknown>): Vehicle {
 }
 
 export async function fetchVehicles(): Promise<{ vehicles: Vehicle[]; isDemoSource: boolean }> {
+  if (isDjangoProvider) {
+    const res = await djangoFetch<Vehicle[]>('/vehicles/', {}, { auth: false });
+    if (!res.error && Array.isArray(res.data) && res.data.length > 0) {
+      return {
+        vehicles: res.data,
+        isDemoSource: res.data.some((v) => v.isDemo),
+      };
+    }
+    return { vehicles: DEMO_VEHICLES, isDemoSource: true };
+  }
+
   if (!isSupabaseConfigured || !supabase) {
     return { vehicles: DEMO_VEHICLES, isDemoSource: true };
   }
@@ -71,6 +83,22 @@ export async function fetchVehicles(): Promise<{ vehicles: Vehicle[]; isDemoSour
 export async function fetchVehicleBySlug(
   slug: string
 ): Promise<{ vehicle: Vehicle | null; isDemoSource: boolean }> {
+  if (isDjangoProvider) {
+    const res = await djangoFetch<Vehicle>(
+      `/vehicles/${encodeURIComponent(slug)}/`,
+      {},
+      { auth: false }
+    );
+    if (!res.error && res.data) {
+      return { vehicle: res.data, isDemoSource: res.data.isDemo };
+    }
+    if (res.status === 404) {
+      return { vehicle: null, isDemoSource: false };
+    }
+    const demo = DEMO_VEHICLES.find((item) => item.slug === slug || item.id === slug) ?? null;
+    return { vehicle: demo, isDemoSource: true };
+  }
+
   if (isSupabaseConfigured && supabase) {
     try {
       const { data, error } = await supabase
@@ -92,6 +120,14 @@ export async function fetchVehicleBySlug(
 }
 
 export async function fetchOffers(): Promise<{ offers: ShowroomOffer[]; isDemoSource: boolean }> {
+  if (isDjangoProvider) {
+    const res = await djangoFetch<ShowroomOffer[]>('/offers/', {}, { auth: false });
+    if (!res.error && Array.isArray(res.data) && res.data.length > 0) {
+      return { offers: res.data, isDemoSource: false };
+    }
+    return { offers: DEMO_OFFERS, isDemoSource: true };
+  }
+
   if (!isSupabaseConfigured || !supabase) {
     return { offers: DEMO_OFFERS, isDemoSource: true };
   }

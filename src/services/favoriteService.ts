@@ -1,6 +1,11 @@
+import { djangoFetch, isDjangoProvider } from '@/config/api';
 import { isSupabaseConfigured, supabase } from '@/config/supabase';
 
 export async function fetchFavoriteIds(userId: string): Promise<string[]> {
+  if (isDjangoProvider) {
+    const res = await djangoFetch<Array<{ vehicleId: string }>>('/favorites/');
+    return !res.error && Array.isArray(res.data) ? res.data.map((row) => String(row.vehicleId)) : [];
+  }
   if (!isSupabaseConfigured || !supabase) return [];
   const { data, error } = await supabase
     .from('favorites')
@@ -11,6 +16,13 @@ export async function fetchFavoriteIds(userId: string): Promise<string[]> {
 }
 
 export async function addFavorite(userId: string, vehicleId: string): Promise<{ error: string | null }> {
+  if (isDjangoProvider) {
+    const res = await djangoFetch('/favorites/', {
+      method: 'POST',
+      body: JSON.stringify({ vehicleId }),
+    });
+    return { error: res.error };
+  }
   if (!isSupabaseConfigured || !supabase) {
     return { error: 'Supabase is not configured.' };
   }
@@ -21,6 +33,12 @@ export async function addFavorite(userId: string, vehicleId: string): Promise<{ 
 }
 
 export async function removeFavorite(userId: string, vehicleId: string): Promise<{ error: string | null }> {
+  if (isDjangoProvider) {
+    const res = await djangoFetch(`/favorites/${encodeURIComponent(vehicleId)}/`, {
+      method: 'DELETE',
+    });
+    return { error: res.error };
+  }
   if (!isSupabaseConfigured || !supabase) {
     return { error: 'Supabase is not configured.' };
   }

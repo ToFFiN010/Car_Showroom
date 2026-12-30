@@ -2,7 +2,9 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, CheckCircle2, Eye, EyeOff, Lock } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
+import { isDjangoProvider } from '@/config/api';
 import { updateUserPassword } from '@/services/authService';
+import { djangoConfirmPasswordReset } from '@/services/djangoAuthService';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { PasswordStrength } from '@/components/auth/PasswordStrength';
 import { Button } from '@/components/ui/Button';
@@ -24,18 +26,26 @@ export function ResetPasswordPage() {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
-  const hasRecoveryParams = useMemo(() => {
+  const resetParams = useMemo(() => {
+    const sp = new URLSearchParams(window.location.search);
     const hash = window.location.hash;
-    const search = window.location.search;
-    return hash.includes('type=recovery') || hash.includes('access_token=') || search.includes('code=');
+    return {
+      uid: sp.get('uid') ?? '',
+      token: sp.get('token') ?? '',
+      hasRecoveryParams:
+        Boolean(sp.get('uid') && sp.get('token')) ||
+        hash.includes('type=recovery') ||
+        hash.includes('access_token=') ||
+        sp.has('code'),
+    };
   }, []);
 
   if (loading) {
     return <FullScreenLoader label="Verifying recovery session..." />;
   }
 
-  // Require an authenticated recovery/user session before exposing the password update form
-  if (!done && !user && !isPasswordRecovery && !hasRecoveryParams) {
+  // Require an authenticated recovery/user session (or Django uid+token) before exposing the password update form
+  if (!done && !user && !isPasswordRecovery && !resetParams.hasRecoveryParams) {
     return (
       <AuthLayout
         title="Recovery link invalid or expired"
@@ -79,7 +89,10 @@ export function ResetPasswordPage() {
     }
 
     setSubmitting(true);
-    const result = await updateUserPassword(password);
+    const result =
+      isDjangoProvider && resetParams.uid && resetParams.token
+        ? await djangoConfirmPasswordReset(resetParams.uid, resetParams.token, password)
+        : await updateUserPassword(password);
     setSubmitting(false);
 
     if (result.error) {

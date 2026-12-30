@@ -6,6 +6,7 @@ import { AuthLayout } from '@/layouts/AuthLayout';
 import { AuthConfigBanner } from '@/components/auth/AuthConfigBanner';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { isDjangoProvider } from '@/config/api';
 import { getRememberMePreference, isGoogleAuthEnabled } from '@/config/supabase';
 import { safeInternalRedirect } from '@/services/authService';
 import { isValidEmail } from '@/utils/format';
@@ -186,7 +187,7 @@ export function LoginPage() {
         </Button>
       </form>
 
-      {isGoogleAuthEnabled ? (
+      {!isDjangoProvider && isGoogleAuthEnabled ? (
         <>
           <div className="my-5 flex items-center gap-3">
             <span className="h-px flex-1 bg-white/10" />

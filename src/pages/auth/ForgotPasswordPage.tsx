@@ -2,7 +2,9 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, CheckCircle2, Mail } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
+import { isDjangoProvider } from '@/config/api';
 import { requestPasswordReset } from '@/services/authService';
+import { djangoRequestPasswordReset } from '@/services/djangoAuthService';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { AuthConfigBanner } from '@/components/auth/AuthConfigBanner';
 import { Button } from '@/components/ui/Button';
@@ -28,7 +30,9 @@ export function ForgotPasswordPage() {
     }
 
     setSubmitting(true);
-    const result = await requestPasswordReset(email);
+    const result = isDjangoProvider
+      ? await djangoRequestPasswordReset(email)
+      : await requestPasswordReset(email);
     setSubmitting(false);
 
     if (result.error) {

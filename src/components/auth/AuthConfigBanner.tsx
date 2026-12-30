@@ -1,8 +1,9 @@
 import { AlertTriangle, Terminal } from 'lucide-react';
+import { isDjangoProvider } from '@/config/api';
 import { isSupabaseConfigured } from '@/config/supabase';
 
 export function AuthConfigBanner() {
-  if (isSupabaseConfigured) return null;
+  if (isDjangoProvider || isSupabaseConfigured) return null;
 
   return (
     <div
