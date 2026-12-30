@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
   CalendarCheck,
@@ -25,6 +25,7 @@ import { formatInrCompact, formatInrExact } from '@/utils/format';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
+import { toWebpSrc } from '@/components/ui/MotionPrimitives';
 import { FullScreenLoader } from '@/components/ui/Spinner';
 import { EmiCalculator } from '@/components/vehicles/EmiCalculator';
 import { GalleryLightbox } from '@/components/vehicles/GalleryLightbox';
@@ -90,11 +91,32 @@ export function VehicleDetailsPage() {
   }
 
   const fullName = `${vehicle.brand} ${vehicle.model}`;
-  const selectedColor = vehicle.colors[selectedColorIdx] ?? { name: 'Standard Finish', hex: '#18181b', priceDelta: 0 };
+  const selectedColor = vehicle.colors[selectedColorIdx] ?? {
+    name: 'Standard Finish',
+    hex: '#18181b',
+    priceDelta: 0,
+  };
   const totalPriceInr = vehicle.priceInr + (selectedColor.priceDelta ?? 0);
-  const gallery = vehicle.gallery.length > 0 ? vehicle.gallery : [vehicle.heroImage];
+  const baseGallery = vehicle.gallery.length > 0 ? vehicle.gallery : [vehicle.heroImage];
+  const colorImage = selectedColor.image?.trim() || undefined;
+  const colorImageIdx = colorImage ? baseGallery.indexOf(colorImage) : -1;
+  const gallery =
+    colorImage && colorImageIdx === -1 ? [colorImage, ...baseGallery] : baseGallery;
+  const safeActiveImage = activeImage < gallery.length ? activeImage : 0;
   const saved = isFavorite(vehicle.id);
   const compared = isCompared(vehicle.id);
+
+  const handleSelectColor = (index: number) => {
+    const hadInjectedImage = Boolean(colorImage && colorImageIdx === -1);
+    setSelectedColorIdx(index);
+    const nextColorImage = vehicle.colors[index]?.image?.trim();
+    if (nextColorImage) {
+      const existingIdx = baseGallery.indexOf(nextColorImage);
+      setActiveImage(existingIdx !== -1 ? existingIdx : 0);
+    } else if (hadInjectedImage) {
+      setActiveImage(0);
+    }
+  };
 
   const relatedVehicles = vehicles
     .filter((v) => v.id !== vehicle.id && (v.bodyType === vehicle.bodyType || v.brand === vehicle.brand))
@@ -145,15 +167,30 @@ export function VehicleDetailsPage() {
             animate={{ opacity: 1, y: 0 }}
             className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-white/10 bg-zinc-950"
           >
-            <img
-              src={gallery[activeImage]}
-              alt={`${fullName} — gallery image ${activeImage + 1}`}
-              onClick={() => setLightboxIndex(activeImage)}
-              className="h-full w-full cursor-zoom-in object-cover transition duration-500 group-hover:scale-[1.02]"
-            />
+            <AnimatePresence mode="wait">
+              <motion.picture
+                key={gallery[safeActiveImage]}
+                initial={{ opacity: 0.35, scale: 1.02 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0.35 }}
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="block h-full w-full"
+              >
+                {toWebpSrc(gallery[safeActiveImage]) ? (
+                  <source srcSet={toWebpSrc(gallery[safeActiveImage])!} type="image/webp" />
+                ) : null}
+                <img
+                  src={gallery[safeActiveImage]}
+                  alt={`${fullName} in ${selectedColor.name} — gallery image ${safeActiveImage + 1}`}
+                  onClick={() => setLightboxIndex(safeActiveImage)}
+                  decoding="async"
+                  className="h-full w-full cursor-zoom-in object-cover transition duration-500 group-hover:scale-[1.02]"
+                />
+              </motion.picture>
+            </AnimatePresence>
             <button
               type="button"
-              onClick={() => setLightboxIndex(activeImage)}
+              onClick={() => setLightboxIndex(safeActiveImage)}
               aria-label="Open fullscreen gallery"
               className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-black/65 px-3 py-2 text-xs font-medium text-white backdrop-blur-md transition hover:bg-black cursor-pointer"
             >
@@ -174,16 +211,21 @@ export function VehicleDetailsPage() {
                   onClick={() => setActiveImage(i)}
                   className={cn(
                     'relative aspect-[16/10] overflow-hidden rounded-xl border-2 transition cursor-pointer',
-                    activeImage === i
+                    safeActiveImage === i
                       ? 'border-red-500 shadow-[0_0_20px_rgba(220,38,38,0.35)]'
                       : 'border-white/10 opacity-70 hover:opacity-100'
                   )}
                 >
-                  <img
-                    src={img}
-                    alt={`${fullName} thumbnail ${i + 1}`}
-                    className="h-full w-full object-cover"
-                  />
+                  <picture className="block h-full w-full">
+                    {toWebpSrc(img) ? <source srcSet={toWebpSrc(img)!} type="image/webp" /> : null}
+                    <img
+                      src={img}
+                      alt={`${fullName} thumbnail ${i + 1}`}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover"
+                    />
+                  </picture>
                 </button>
               ))}
             </div>
@@ -260,7 +302,7 @@ export function VehicleDetailsPage() {
                       <button
                         key={color.name}
                         type="button"
-                        onClick={() => setSelectedColorIdx(i)}
+                        onClick={() => handleSelectColor(i)}
                         title={color.name}
                         aria-label={`Select color ${color.name}`}
                         className={cn(
@@ -272,16 +314,23 @@ export function VehicleDetailsPage() {
                         style={{ backgroundColor: color.hex }}
                       >
                         {active ? (
-                          <Check
-                            className={cn(
-                              'h-4 w-4',
-                              ['#F1F2F4', '#EAECEB', '#EBEEF1', '#E9ECEF', '#DCE1E6', '#ECEDF0', '#C8CDD2'].includes(
-                                color.hex.toUpperCase()
-                              )
-                                ? 'text-zinc-900'
-                                : 'text-white'
-                            )}
-                          />
+                          <motion.span
+                            initial={{ scale: 0.4, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            transition={{ type: 'spring', stiffness: 460, damping: 24 }}
+                            className="flex items-center justify-center"
+                          >
+                            <Check
+                              className={cn(
+                                'h-4 w-4',
+                                ['#F1F2F4', '#EAECEB', '#EBEEF1', '#E9ECEF', '#DCE1E6', '#ECEDF0', '#C8CDD2'].includes(
+                                  color.hex.toUpperCase()
+                                )
+                                  ? 'text-zinc-900'
+                                  : 'text-white'
+                              )}
+                            />
+                          </motion.span>
                         ) : null}
                       </button>
                     );

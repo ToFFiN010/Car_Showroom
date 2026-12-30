@@ -1,6 +1,8 @@
 import uuid
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
 from django.db import models
 
 
@@ -210,3 +212,48 @@ class NewsletterSubscriber(models.Model):
 
     def __str__(self) -> str:
         return self.email
+
+
+class SiteSettings(models.Model):
+    """Singleton storefront settings controlled from Django admin."""
+
+    cinematic_enabled = models.BooleanField(default=True)
+    cinematic_default = models.BooleanField(default=False)
+    hero_headline = models.CharField(max_length=120, default="Drive the Future.")
+    accent_color = models.CharField(
+        max_length=7,
+        default="#dc2626",
+        validators=[
+            RegexValidator(
+                regex=r"^#[0-9a-fA-F]{6}$",
+                message="Enter a valid 6-digit hex color (e.g. #dc2626).",
+            )
+        ],
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Site Settings"
+        verbose_name_plural = "Site Settings"
+
+    def clean(self) -> None:
+        if self.pk != 1 and SiteSettings.objects.exclude(pk=self.pk).exists():
+            raise ValidationError("Only one SiteSettings record is allowed.")
+
+    def save(self, *args, **kwargs) -> None:
+        if self._state.adding and SiteSettings.objects.exists():
+            raise ValidationError("Only one SiteSettings record is allowed.")
+        self.pk = 1
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError("SiteSettings cannot be deleted.")
+
+    @classmethod
+    def get_solo(cls) -> "SiteSettings":
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+    def __str__(self) -> str:
+        return "AutoVogue Site Settings"

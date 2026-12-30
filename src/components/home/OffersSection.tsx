@@ -5,6 +5,7 @@ import type { ShowroomOffer } from '@/types';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
+import { toWebpSrc } from '@/components/ui/MotionPrimitives';
 import { EnquiryForm } from '@/components/forms/EnquiryForm';
 import { formatReadableDate } from '@/utils/format';
 import { useToast } from '@/hooks/useToast';
@@ -42,22 +43,28 @@ export function OffersSection({ offers, limit }: OffersSectionProps) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.45, delay: idx * 0.06 }}
-            className="group studio-card relative overflow-hidden rounded-2xl transition-all duration-300 hover:border-red-500/40"
+            className="group studio-card relative overflow-hidden rounded-2xl"
           >
             <div className="relative aspect-[16/9] w-full overflow-hidden bg-zinc-950">
-              <img
-                src={offer.image}
-                alt={offer.title}
-                loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-              />
+              <picture className="block h-full w-full">
+                {toWebpSrc(offer.image) ? (
+                  <source srcSet={toWebpSrc(offer.image)!} type="image/webp" />
+                ) : null}
+                <img
+                  src={offer.image}
+                  alt={offer.title}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+              </picture>
               <div className="absolute inset-0 bg-gradient-to-t from-[#0e0e12] via-[#0e0e12]/55 to-transparent" />
               <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
                 <Badge variant="crimson">
                   <Sparkles className="h-3 w-3" />
                   {offer.discountLabel}
                 </Badge>
-                <span className="rounded-full border border-white/15 bg-black/60 px-3 py-1 text-[10px] font-medium tracking-wider text-zinc-300 uppercase backdrop-blur-md">
+                <span className="rounded-full border border-white/15 bg-black/80 px-3 py-1 text-[10px] font-medium tracking-wider text-zinc-300 uppercase">
                   Valid till {formatReadableDate(offer.validUntil)}
                 </span>
               </div>

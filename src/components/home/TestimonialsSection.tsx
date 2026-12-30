@@ -1,19 +1,20 @@
 import { motion } from 'framer-motion';
 import { Quote, Star } from 'lucide-react';
 import { TESTIMONIALS } from '@/data/showroomData';
+import { ScrollReveal } from '@/components/ui/MotionPrimitives';
 
 export function TestimonialsSection() {
   return (
     <section className="py-20 lg:py-24">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
-        <div className="mb-12 max-w-xl">
+        <ScrollReveal className="mb-12 max-w-xl">
           <p className="text-xs font-semibold tracking-[0.22em] text-red-400 uppercase">
             Client Stories
           </p>
           <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
             Trusted by enthusiasts across India.
           </h2>
-        </div>
+        </ScrollReveal>
 
         <div className="grid gap-6 md:grid-cols-3">
           {TESTIMONIALS.map((t, idx) => (

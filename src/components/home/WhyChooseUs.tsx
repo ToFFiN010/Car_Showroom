@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { BadgeCheck, KeyRound, Landmark, ShieldCheck } from 'lucide-react';
+import { ScrollReveal } from '@/components/ui/MotionPrimitives';
 
 const PILLARS = [
   {
@@ -34,9 +35,9 @@ const PILLARS = [
 
 export function WhyChooseUs() {
   return (
-    <section className="relative border-y border-white/[0.06] bg-[#0a0a0e] py-20 lg:py-24">
+    <section className="relative border-y border-white/[0.06] bg-black/45 py-20 lg:py-24">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
-        <div className="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <ScrollReveal className="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-xl">
             <p className="text-xs font-semibold tracking-[0.22em] text-red-400 uppercase">
               The AutoVogue Standard
@@ -49,7 +50,7 @@ export function WhyChooseUs() {
             Designed around discretion, engineering rigor, and effortless speed — elevating every
             stage from discovery to delivery day.
           </p>
-        </div>
+        </ScrollReveal>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {PILLARS.map((item, i) => {
@@ -61,7 +62,7 @@ export function WhyChooseUs() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.45, delay: i * 0.06 }}
-                className="studio-card flex flex-col justify-between rounded-2xl p-6 transition hover:-translate-y-1"
+                className="studio-card flex flex-col justify-between rounded-2xl p-6"
               >
                 <div>
                   <div className="mb-5 flex items-center justify-between">

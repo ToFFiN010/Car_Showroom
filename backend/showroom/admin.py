@@ -1,6 +1,14 @@
 from django.contrib import admin
 
-from .models import Enquiry, Favorite, NewsletterSubscriber, Offer, TestDriveBooking, Vehicle
+from .models import (
+    Enquiry,
+    Favorite,
+    NewsletterSubscriber,
+    Offer,
+    SiteSettings,
+    TestDriveBooking,
+    Vehicle,
+)
 
 
 @admin.register(Vehicle)
@@ -38,3 +46,16 @@ class EnquiryAdmin(admin.ModelAdmin):
 @admin.register(NewsletterSubscriber)
 class NewsletterSubscriberAdmin(admin.ModelAdmin):
     list_display = ("email", "created_at")
+
+
+@admin.register(SiteSettings)
+class SiteSettingsAdmin(admin.ModelAdmin):
+    list_display = ("hero_headline", "cinematic_enabled", "cinematic_default", "accent_color", "updated_at")
+    fields = ("cinematic_enabled", "cinematic_default", "hero_headline", "accent_color", "updated_at")
+    readonly_fields = ("updated_at",)
+
+    def has_add_permission(self, request):
+        return not SiteSettings.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False

@@ -6,6 +6,7 @@ export interface VehicleColor {
   name: string;
   hex: string;
   priceDelta?: number;
+  image?: string;
 }
 
 export interface VehicleFeatureGroup {
@@ -148,4 +149,12 @@ export interface ToastMessage {
   type: ToastType;
   title: string;
   description?: string;
+}
+
+export interface SiteSettings {
+  cinematicEnabled: boolean;
+  cinematicDefault: boolean;
+  heroHeadline: string;
+  accentColor: string;
+  updatedAt?: string;
 }

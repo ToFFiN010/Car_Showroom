@@ -5,6 +5,7 @@ import { LogOut, Menu, Scale, User, X } from 'lucide-react';
 import { AutoVogueLogo } from '@/components/brand/AutoVogueLogo';
 import { useAuth } from '@/auth/AuthContext';
 import { useCompare } from '@/hooks/useCompare';
+import { useSiteSettings } from '@/hooks/useSiteSettings';
 import { useToast } from '@/hooks/useToast';
 import { cn } from '@/utils/cn';
 
@@ -21,6 +22,7 @@ const NAV_LINKS = [
 export function Navbar() {
   const { logout, profile, user } = useAuth();
   const { compareList, setDrawerOpen } = useCompare();
+  const { isCinematic } = useSiteSettings();
   const { success, error: showError } = useToast();
   const navigate = useNavigate();
 
@@ -70,10 +72,17 @@ export function Navbar() {
         className={cn(
           'fixed top-0 right-0 left-0 z-50 transition-all duration-300',
           scrolled
-            ? 'glass-nav shadow-[0_12px_40px_rgba(0,0,0,0.55)]'
-            : 'border-b border-white/[0.04] bg-gradient-to-b from-black/85 via-black/45 to-transparent backdrop-blur-md'
+            ? isCinematic
+              ? 'border-b border-white/[0.1] bg-black/92 shadow-[0_14px_40px_rgba(0,0,0,0.85)] backdrop-blur-sm'
+              : 'glass-nav shadow-[0_12px_40px_rgba(0,0,0,0.55)]'
+            : isCinematic
+            ? 'border-b border-white/[0.06] bg-gradient-to-b from-black/92 via-black/60 to-transparent'
+            : 'border-b border-white/[0.04] bg-gradient-to-b from-black/85 via-black/45 to-transparent'
         )}
       >
+        {scrolled && isCinematic ? (
+          <div aria-hidden="true" className="absolute right-0 bottom-0 left-0 h-[1px] red-glow-line opacity-90" />
+        ) : null}
         <div className="mx-auto flex h-18 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link
             to="/home"
@@ -90,7 +99,8 @@ export function Navbar() {
                 to={item.to}
                 className={({ isActive }) =>
                   cn(
-                    'relative whitespace-nowrap rounded-lg px-2.5 py-2 text-[12.5px] font-medium tracking-wide transition-colors xl:px-3 xl:text-[13px]',
+                    'relative whitespace-nowrap rounded-lg px-2.5 py-2 font-medium transition-colors xl:px-3',
+                    isCinematic ? 'text-[11px] tracking-[0.14em] uppercase' : 'text-[12.5px] tracking-wide xl:text-[13px]',
                     isActive ? 'text-white' : 'text-zinc-400 hover:text-white'
                   )
                 }

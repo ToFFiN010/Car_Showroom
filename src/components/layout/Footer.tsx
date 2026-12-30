@@ -30,7 +30,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="relative border-t border-white/[0.07] bg-[#050507] text-zinc-400">
+    <footer className="relative z-20 border-t border-white/[0.07] bg-[#050507] text-zinc-400">
       <div className="h-[1px] w-full red-glow-line opacity-60" />
 
       <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 lg:px-8">

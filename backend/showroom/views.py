@@ -4,12 +4,21 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .filters import VehicleFilter
-from .models import Enquiry, Favorite, NewsletterSubscriber, Offer, TestDriveBooking, Vehicle
+from .models import (
+    Enquiry,
+    Favorite,
+    NewsletterSubscriber,
+    Offer,
+    SiteSettings,
+    TestDriveBooking,
+    Vehicle,
+)
 from .serializers import (
     EnquirySerializer,
     FavoriteSerializer,
     NewsletterSubscriberSerializer,
     OfferSerializer,
+    SiteSettingsSerializer,
     TestDriveBookingSerializer,
     VehicleSerializer,
 )
@@ -115,3 +124,11 @@ class NewsletterSubscribeView(APIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+class SiteSettingsView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, _request):
+        settings_obj = SiteSettings.get_solo()
+        return Response(SiteSettingsSerializer(settings_obj).data, status=status.HTTP_200_OK)

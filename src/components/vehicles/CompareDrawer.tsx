@@ -105,7 +105,7 @@ export function CompareDrawer() {
                   </th>
                   {compareList.map((car) => (
                     <th key={car.id} className="pb-4 px-3 align-top">
-                      <div className="relative overflow-hidden rounded-xl border border-white/10 bg-zinc-950 p-3">
+                      <div className="studio-card relative overflow-hidden rounded-xl border border-white/10 bg-zinc-950 p-3">
                         <button
                           type="button"
                           onClick={() => removeCompare(car.id)}

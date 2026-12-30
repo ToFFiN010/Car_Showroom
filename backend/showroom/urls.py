@@ -6,6 +6,7 @@ from .views import (
     FavoriteListCreateView,
     NewsletterSubscribeView,
     OfferListView,
+    SiteSettingsView,
     TestDriveCancelView,
     TestDriveListCreateView,
     VehicleDetailView,
@@ -22,4 +23,5 @@ urlpatterns = [
     path("test-drives/<uuid:pk>/cancel/", TestDriveCancelView.as_view(), name="test-drive-cancel"),
     path("enquiries/", EnquiryListCreateView.as_view(), name="enquiry-list-create"),
     path("newsletter/", NewsletterSubscribeView.as_view(), name="newsletter-subscribe"),
+    path("site-settings/", SiteSettingsView.as_view(), name="site-settings"),
 ]

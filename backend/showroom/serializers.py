@@ -1,6 +1,14 @@
 from rest_framework import serializers
 
-from .models import Enquiry, Favorite, NewsletterSubscriber, Offer, TestDriveBooking, Vehicle
+from .models import (
+    Enquiry,
+    Favorite,
+    NewsletterSubscriber,
+    Offer,
+    SiteSettings,
+    TestDriveBooking,
+    Vehicle,
+)
 
 
 class VehicleSerializer(serializers.ModelSerializer):
@@ -170,3 +178,21 @@ class NewsletterSubscriberSerializer(serializers.ModelSerializer):
 
     def validate_email(self, value: str) -> str:
         return value.strip().lower()
+
+
+class SiteSettingsSerializer(serializers.ModelSerializer):
+    cinematicEnabled = serializers.BooleanField(source="cinematic_enabled")
+    cinematicDefault = serializers.BooleanField(source="cinematic_default")
+    heroHeadline = serializers.CharField(source="hero_headline")
+    accentColor = serializers.CharField(source="accent_color")
+    updatedAt = serializers.DateTimeField(source="updated_at", read_only=True)
+
+    class Meta:
+        model = SiteSettings
+        fields = [
+            "cinematicEnabled",
+            "cinematicDefault",
+            "heroHeadline",
+            "accentColor",
+            "updatedAt",
+        ]

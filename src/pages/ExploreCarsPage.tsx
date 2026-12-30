@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { CarFront } from 'lucide-react';
 import { useVehicles } from '@/hooks/useVehicles';
 import { useFavorites } from '@/hooks/useFavorites';
+import { useSiteSettings } from '@/hooks/useSiteSettings';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { VehicleFilters } from '@/components/vehicles/VehicleFilters';
 import { VehicleCard } from '@/components/vehicles/VehicleCard';
@@ -17,6 +18,7 @@ export function ExploreCarsPage() {
   const [searchParams] = useSearchParams();
   const { vehicles, isDemoSource } = useVehicles();
   const { isFavorite, toggleFavorite } = useFavorites();
+  const { isCinematic } = useSiteSettings();
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const [filters, setFilters] = useState<VehicleFiltersState>({
@@ -122,7 +124,13 @@ export function ExploreCarsPage() {
         </div>
       ) : (
         <>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div
+            className={
+              isCinematic
+                ? 'grid gap-8 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3'
+                : 'grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+            }
+          >
             {filtered.slice(0, visibleCount).map((vehicle, idx) => (
               <VehicleCard
                 key={vehicle.id}

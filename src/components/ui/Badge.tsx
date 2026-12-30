@@ -13,7 +13,7 @@ export function Badge({ children, variant = 'default', className }: BadgeProps) 
     crimson: 'bg-red-600/20 text-red-300 border-red-500/35',
     emerald: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
     amber: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-    outline: 'bg-black/50 text-zinc-300 border-white/15 backdrop-blur-md',
+    outline: 'bg-black/75 text-zinc-300 border-white/15',
   };
 
   return (

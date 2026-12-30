@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/auth/AuthContext';
 import { addFavorite, fetchFavoriteIds, removeFavorite } from '@/services/favoriteService';
 import { useToast } from '@/hooks/useToast';
@@ -8,6 +8,11 @@ export function useFavorites() {
   const { success, info, error: showError } = useToast();
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
+  const favoriteIdsRef = useRef<string[]>([]);
+
+  useEffect(() => {
+    favoriteIdsRef.current = favoriteIds;
+  }, [favoriteIds]);
 
   useEffect(() => {
     if (!user || !isConfigured) {
@@ -40,7 +45,7 @@ export function useFavorites() {
         return;
       }
 
-      const currentlySaved = favoriteIds.includes(vehicleId);
+      const currentlySaved = favoriteIdsRef.current.includes(vehicleId);
       setFavoriteIds((prev) =>
         currentlySaved ? prev.filter((id) => id !== vehicleId) : [...prev, vehicleId]
       );
@@ -63,7 +68,7 @@ export function useFavorites() {
         success('Saved to Garage', `${vehicleName} added to your account wishlist.`);
       }
     },
-    [favoriteIds, isConfigured, user, info, success, showError]
+    [isConfigured, user, info, success, showError]
   );
 
   return { favoriteIds, isFavorite, toggleFavorite, loading };

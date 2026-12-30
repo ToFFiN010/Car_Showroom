@@ -1,10 +1,13 @@
 from datetime import date, timedelta
 
+from django.contrib import admin
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from django.test import RequestFactory
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from .models import Offer, Vehicle
+from .models import Offer, SiteSettings, Vehicle
 
 User = get_user_model()
 
@@ -164,3 +167,56 @@ class ShowroomApiTests(APITestCase):
         self.assertEqual(first.status_code, status.HTTP_201_CREATED)
         dup = self.client.post("/api/v1/newsletter/", {"email": "vip@autovogue.test"}, format="json")
         self.assertEqual(dup.status_code, status.HTTP_409_CONFLICT)
+
+    def test_site_settings_endpoint_and_singleton_enforcement(self):
+        # Public GET returns defaults even before admin creates the record
+        res = self.client.get("/api/v1/site-settings/")
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.data["cinematicEnabled"], True)
+        self.assertEqual(res.data["cinematicDefault"], False)
+        self.assertEqual(res.data["heroHeadline"], "Drive the Future.")
+        self.assertEqual(res.data["accentColor"], "#dc2626")
+        self.assertIn("updatedAt", res.data)
+
+        # Updating the single record reflects immediately on GET
+        solo = SiteSettings.get_solo()
+        solo.cinematic_default = True
+        solo.hero_headline = "Own the Night."
+        solo.accent_color = "#e11d48"
+        solo.save()
+
+        updated = self.client.get("/api/v1/site-settings/")
+        self.assertEqual(updated.status_code, status.HTTP_200_OK)
+        self.assertEqual(updated.data["cinematicDefault"], True)
+        self.assertEqual(updated.data["heroHeadline"], "Own the Night.")
+        self.assertEqual(updated.data["accentColor"], "#e11d48")
+
+        # Read-only endpoint rejects writes
+        self.assertEqual(
+            self.client.post("/api/v1/site-settings/", {"heroHeadline": "Hack"}, format="json").status_code,
+            status.HTTP_405_METHOD_NOT_ALLOWED,
+        )
+        self.assertEqual(
+            self.client.patch("/api/v1/site-settings/", {"heroHeadline": "Hack"}, format="json").status_code,
+            status.HTTP_405_METHOD_NOT_ALLOWED,
+        )
+        self.assertEqual(
+            self.client.delete("/api/v1/site-settings/").status_code,
+            status.HTTP_405_METHOD_NOT_ALLOWED,
+        )
+
+        # Singleton enforcement on model
+        with self.assertRaises(ValidationError):
+            SiteSettings.objects.create(hero_headline="Duplicate")
+        with self.assertRaises(ValidationError):
+            SiteSettings(pk=2, hero_headline="Second PK").save()
+        with self.assertRaises(ValidationError):
+            solo.accent_color = "red"
+            solo.save()
+        self.assertEqual(SiteSettings.objects.count(), 1)
+
+        # Admin restrictions: cannot add second record or delete the singleton
+        model_admin = admin.site._registry[SiteSettings]
+        request = RequestFactory().get("/admin/")
+        self.assertFalse(model_admin.has_add_permission(request))
+        self.assertFalse(model_admin.has_delete_permission(request, solo))
